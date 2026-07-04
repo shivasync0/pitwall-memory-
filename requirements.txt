@@ -1,0 +1,7 @@
+cognee
+fastf1
+fastapi
+uvicorn[standard]
+
+python-dotenv
+pandas

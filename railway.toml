@@ -1,0 +1,33 @@
+[build]
+# Root-level build uses the Dockerfile (backend service)
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "sh -c 'uvicorn main:app --host 0.0.0.0 --port $PORT'"
+healthcheckPath = "/"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
+
+[[services]]
+name = "backend"
+source = "."
+[services.build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+[services.deploy]
+startCommand = "sh -c 'uvicorn main:app --host 0.0.0.0 --port $PORT'"
+healthcheckPath = "/"
+healthcheckTimeout = 30
+
+[[services]]
+name = "frontend"
+source = "./frontend"
+[services.build]
+builder = "NIXPACKS"
+buildCommand = "npm install && npm run build"
+[services.deploy]
+startCommand = "npm run start"
+healthcheckPath = "/"
+healthcheckTimeout = 30

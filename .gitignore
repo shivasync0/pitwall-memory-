@@ -1,0 +1,16 @@
+# environment secrets
+.env
+
+# FastF1 cache (large binary files)
+f1_cache/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Cognee local stores
+.cognee_system/
