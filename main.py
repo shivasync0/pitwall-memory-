@@ -71,7 +71,7 @@ async def get_race_data(year: int, gp: str):
     """Retrieve stint telemetry and metadata for the timeline visualization."""
     try:
         session = fastf1.get_session(year, gp, "R")
-        session.load(weather=True, telemetry=True)
+        session.load(weather=True, laps=True)
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Failed to load F1 session: {str(e)}")
 
@@ -131,28 +131,8 @@ async def get_race_data(year: int, gp: str):
                 "team_color": team_color,
             })
 
-    # ── Build track outline from fastest lap telemetry ────────────────────────
+    # ── Build track outline (disabled on Render free tier to prevent OOM) ──────
     track_coords = []
-    try:
-        fastest_lap = session.laps.pick_fastest()
-        telemetry = fastest_lap.get_telemetry()[["X", "Y"]]
-        x_vals = telemetry["X"]
-        y_vals = telemetry["Y"]
-        x_min, x_max = x_vals.min(), x_vals.max()
-        y_min, y_max = y_vals.min(), y_vals.max()
-        x_range = x_max - x_min or 1
-        y_range = y_max - y_min or 1
-        # Sample every 5th point
-        sampled = telemetry.iloc[::5]
-        track_coords = [
-            {
-                "x": round(float((row["X"] - x_min) / x_range * 100), 2),
-                "y": round(float((row["Y"] - y_min) / y_range * 100), 2),
-            }
-            for _, row in sampled.iterrows()
-        ]
-    except Exception as e:
-        track_coords = []  # non-fatal — UI handles empty gracefully
 
     return {
         "race": f"{year} {gp}",
