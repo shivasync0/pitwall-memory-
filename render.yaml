@@ -1,0 +1,49 @@
+services:
+  # ── Backend: FastAPI + Cognee ──────────────────────────────────────────────
+  - type: web
+    name: pitwall-memory-backend
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: LLM_PROVIDER
+        value: openai
+      - key: LLM_MODEL
+        value: openai/meta-llama/llama-4-scout-17b-16e-instruct
+      - key: LLM_ENDPOINT
+        value: https://api.groq.com/openai/v1
+      - key: LLM_API_KEY
+        sync: false                   # ← set this in the Render dashboard
+      - key: LLM_INSTRUCTOR_MODE
+        value: json_mode
+      - key: COGNEE_LLM_TEMPERATURE
+        value: "0"
+      - key: COGNEE_MAX_TOKENS
+        value: "4096"
+      - key: EMBEDDING_PROVIDER
+        value: fastembed
+      - key: EMBEDDING_MODEL
+        value: BAAI/bge-small-en-v1.5
+      - key: EMBEDDING_API_KEY
+        sync: false                   # ← set this in the Render dashboard
+      - key: ENABLE_BACKEND_ACCESS_CONTROL
+        value: "false"
+      - key: REQUIRE_AUTHENTICATION
+        value: "false"
+      - key: COGNEE_SKIP_CONNECTION_TEST
+        value: "true"
+
+  # ── Frontend: Next.js ──────────────────────────────────────────────────────
+  - type: web
+    name: pitwall-memory-frontend
+    env: node
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npx next start -p $PORT
+    plan: free
+    envVars:
+      # Render web services get URL: https://<name>.onrender.com
+      - key: NEXT_PUBLIC_API_URL
+        value: https://pitwall-memory-backend.onrender.com
+      - key: NODE_VERSION
+        value: "20"
